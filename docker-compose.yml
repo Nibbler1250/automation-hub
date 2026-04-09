@@ -1,0 +1,45 @@
+name: automation-hub
+
+services:
+  backend:
+    build: ./backend
+    container_name: automation-hub-backend
+    env_file: .env.production
+    volumes:
+      - automation-hub-data:/app/data
+      # Optional: mount your SSH keys read-only into the backend so connectors
+      # that shell out via SSH (e.g. remote service controllers) can authenticate.
+      # WARNING: this exposes your private keys to the container — only enable
+      # if you trust the backend code and need this capability. Comment out to disable.
+      - ${HOME}/.ssh:/root/.ssh:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - automation-hub
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    container_name: automation-hub-nginx
+    ports:
+      - "8010:8010"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - automation-hub
+    restart: unless-stopped
+
+volumes:
+  automation-hub-data:
+
+networks:
+  automation-hub:
