@@ -1,6 +1,6 @@
 # Automation & Intelligence Hub
 
-Plateforme self-hosted de monitoring, d'automatisation et d'agregation d'information. Monorepo standalone avec backend FastAPI + frontend SvelteKit, deployable via Docker Compose.
+A self-hosted platform for monitoring, automation, and information aggregation. Standalone monorepo with a FastAPI backend + SvelteKit frontend, deployable via Docker Compose.
 
 > **Stack**: FastAPI + SvelteKit 5 + SQLite/Postgres + Docker
 > **License**: MIT
@@ -18,27 +18,27 @@ cp backend/.env.example backend/.env  # configure JWT_SECRET_KEY, ANTHROPIC_API_
 # Frontend: http://localhost:5174/auto
 ```
 
-> Le premier demarrage cree la base SQLite et applique les migrations Alembic. Pour creer un compte admin initial, suivez les instructions affichees au demarrage du backend (CLI ou endpoint d'amorcage).
+> The first start creates the SQLite database and applies the Alembic migrations. To create an initial admin account, follow the instructions printed at backend startup (CLI or bootstrap endpoint).
 
 ## Quick Start (production via Docker Compose)
 
 ```bash
 cp backend/.env.example .env.production
-# Editer .env.production : JWT_SECRET_KEY, ANTHROPIC_API_KEY, etc.
+# Edit .env.production: JWT_SECRET_KEY, ANTHROPIC_API_KEY, etc.
 docker compose up -d
-# Acces : http://localhost:8010
+# Access: http://localhost:8010
 ```
 
 ## Stack
 
-| Couche | Technologie |
+| Layer | Technology |
 |--------|------------|
 | Backend | FastAPI + Python 3.11 + SQLAlchemy Core async + aiosqlite |
 | Frontend | SvelteKit 5 + TypeScript + Tailwind CSS 4 |
 | Auth | JWT httpOnly cookies + bcrypt |
 | DB | SQLite (dev) / PostgreSQL-ready (production) |
 | AI | Anthropic Claude API (Sonnet/Haiku) |
-| Migrations | Alembic (batch mode SQLite) |
+| Migrations | Alembic (SQLite batch mode) |
 
 ## Structure
 
@@ -49,7 +49,7 @@ automation-hub/
 │   ├── src/app/
 │   │   ├── models/            # SQLAlchemy Core models
 │   │   ├── schemas/           # Pydantic v2 schemas
-│   │   ├── services/          # Services metier
+│   │   ├── services/          # Business services
 │   │   │   ├── ssh_collector  # SSH polling
 │   │   │   ├── automation_engine
 │   │   │   ├── claude_ai      # Anthropic SDK + Vision
@@ -69,7 +69,7 @@ automation-hub/
 │   ├── src/
 │   │   ├── routes/
 │   │   │   ├── login/
-│   │   │   └── auto/          # Pages + layout IDE Console
+│   │   │   └── auto/          # Pages + IDE Console layout
 │   │   └── lib/
 │   │       ├── api/           # client + auth
 │   │       ├── stores/
@@ -86,47 +86,47 @@ automation-hub/
 ## Features
 
 ### Multi-Tenant
-- Organisations avec isolation complete des donnees
-- `TenantConnection` wrapper qui injecte `organization_id` de facon transparente
-- Header `X-Organization-Id` pour changer d'organisation
+- Organizations with full data isolation
+- A `TenantConnection` wrapper that transparently injects `organization_id`
+- `X-Organization-Id` header to switch organizations
 
 ### RBAC
-- 3 roles : **admin** (acces complet), **operator** (lecture + execution), **viewer** (lecture seule)
-- Endpoints mutants proteges par `require_permission()`
-- Composant frontend `<PermissionGate>` pour affichage conditionnel
-- Page de gestion des membres par organisation
+- 3 roles: **admin** (full access), **operator** (read + execute), **viewer** (read-only)
+- Mutating endpoints protected by `require_permission()`
+- A `<PermissionGate>` frontend component for conditional rendering
+- Per-organization member management page
 
 ### Audit Trail
-- Middleware automatique qui log POST/PATCH/DELETE
-- Sanitization (exclut password, token)
-- Page frontend filtrable par action, ressource, date
+- Automatic middleware that logs POST/PATCH/DELETE
+- Sanitization (excludes password, token)
+- Frontend page filterable by action, resource, and date
 
 ### PDF to Workflow
-- Import PDF via Claude Vision
-- Extraction automatique des etapes, inputs, outputs
-- Preview + sauvegarde comme automation executable
+- PDF import via Claude Vision
+- Automatic extraction of steps, inputs, outputs
+- Preview + save as an executable automation
 
 ### Dashboard IDE Console
-- Layout 3 colonnes : tree panel + main content + bottom panel
-- Sidebar navigation collapsible
-- Monitoring des background services
-- 3 themes : Midnight (dark), Nord, Light
+- 3-column layout: tree panel + main content + bottom panel
+- Collapsible sidebar navigation
+- Background-service monitoring
+- 3 themes: Midnight (dark), Nord, Light
 
-### Templates d'Automations (built-in)
-- **Monitoring** : health check, watchdog, disk, uptime pinger
-- **Communication** : email digest, GitHub, Telegram, daily briefing
-- **Data** : RSS, Miniflux sync, web scraper, database backup
-- **AI** : email parser, feed summarizer, log anomaly detector
-- **DevOps** : git monitor, cron auditor
-- **Securite** : SSH login monitor, firewall status, failed login detector
+### Automation Templates (built-in)
+- **Monitoring**: health check, watchdog, disk, uptime pinger
+- **Communication**: email digest, GitHub, Telegram, daily briefing
+- **Data**: RSS, Miniflux sync, web scraper, database backup
+- **AI**: email parser, feed summarizer, log anomaly detector
+- **DevOps**: git monitor, cron auditor
+- **Security**: SSH login monitor, firewall status, failed-login detector
 
 ## API
 
 ```
-POST   /api/v1/auth/login              # JWT login (cookie httpOnly)
+POST   /api/v1/auth/login              # JWT login (httpOnly cookie)
 POST   /api/v1/auth/logout
-GET    /api/v1/auth/me                  # Profil + organisations
-POST   /api/v1/auth/register            # Admin seulement
+GET    /api/v1/auth/me                  # Profile + organizations
+POST   /api/v1/auth/register            # Admin only
 
 GET    /api/v1/auto/dashboard/summary
 GET    /api/v1/auto/dashboard/tree
@@ -151,22 +151,22 @@ GET    /api/v1/auto/audit
 POST   /api/v1/auto/webhooks/{source_id}
 ```
 
-## Securite
+## Security
 
-- JWT cookies httpOnly + flag `secure` en production
-- Validation JWT secret au startup (rejet du default en non-dev)
-- RBAC : endpoints proteges par permissions granulaires
-- Registration restreinte aux admins
-- `password_hash` jamais expose dans les reponses
-- `create_subprocess_exec` + `shlex.split()` (pas de shell injection)
-- SSH `known_hosts` verification activee
+- JWT httpOnly cookies + `secure` flag in production
+- JWT secret validated at startup (the default is rejected outside dev)
+- RBAC: endpoints protected by granular permissions
+- Registration restricted to admins
+- `password_hash` never exposed in responses
+- `create_subprocess_exec` + `shlex.split()` (no shell injection)
+- SSH `known_hosts` verification enabled
 - Webhook signature verification (`X-Webhook-Secret`)
-- Validation Pydantic (username regex, password min 8, EmailStr)
-- PDF magic bytes validation
-- Audit trail avec sanitization des champs sensibles
-- CORS restreint, Swagger desactive en production
+- Pydantic validation (username regex, password min 8, EmailStr)
+- PDF magic-bytes validation
+- Audit trail with sanitization of sensitive fields
+- Restricted CORS, Swagger disabled in production
 
-### Configuration production
+### Production configuration
 ```bash
 # .env.production
 ENVIRONMENT=production
@@ -174,40 +174,40 @@ JWT_SECRET_KEY=<openssl rand -hex 32>
 ANTHROPIC_API_KEY=<your-anthropic-key>
 ```
 
-## Base de donnees
+## Database
 
 | Table | Description |
 |-------|------------|
-| `users` | Comptes utilisateurs (bcrypt) |
-| `organizations` | Organisations multi-tenant |
-| `organization_members` | Liens user-org avec role |
-| `projects` | Groupement logique |
-| `machines` | Serveurs SSH monitores |
+| `users` | User accounts (bcrypt) |
+| `organizations` | Multi-tenant organizations |
+| `organization_members` | User-org links with role |
+| `projects` | Logical grouping |
+| `machines` | Monitored SSH servers |
 | `jobs` | Cron/systemd/services |
-| `sources` | Sources de donnees (RSS, API, webhook) |
-| `feed_items` | Feed unifie avec dedup SHA256 |
-| `auto_automations` | Automations planifiees |
-| `automation_results` | Historique d'execution |
-| `execution_history` | Historique jobs |
-| `alert_rules` | Regles d'alerte |
-| `alert_history` | Historique alertes |
-| `ai_skills` | Prompts IA reutilisables |
-| `audit_logs` | Journal d'audit |
-| `automation_templates` | Templates pre-configures |
+| `sources` | Data sources (RSS, API, webhook) |
+| `feed_items` | Unified feed with SHA-256 dedup |
+| `auto_automations` | Scheduled automations |
+| `automation_results` | Execution history |
+| `execution_history` | Job history |
+| `alert_rules` | Alert rules |
+| `alert_history` | Alert history |
+| `ai_skills` | Reusable AI prompts |
+| `audit_logs` | Audit log |
+| `automation_templates` | Pre-configured templates |
 
-## Deploiement Docker (production)
+## Docker Deployment (production)
 
 ```bash
-# Sur le serveur cible
+# On the target server
 git clone https://github.com/<your-user>/automation-hub.git
 cd automation-hub
 cp backend/.env.example .env.production
-# Editer .env.production avec les vraies valeurs
+# Edit .env.production with the real values
 docker compose up -d
 docker compose ps
 ```
 
-Pour deployer depuis une machine de dev vers un hote distant :
+To deploy from a dev machine to a remote host:
 
 ```bash
 DEPLOY_HOST=user@host DEPLOY_DIR=/path/to/automation-hub ./deploy.sh
